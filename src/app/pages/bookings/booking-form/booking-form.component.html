@@ -1,0 +1,135 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <a routerLink="/fields" class="back-link">← Back to Fields</a>
+      <h1>Book a Field</h1>
+    </div>
+  </div>
+
+  <div class="booking-layout">
+    <!-- Left: Field Selection + Date/Time -->
+    <div class="form-card">
+      <form (ngSubmit)="onSubmit()" #bookingForm="ngForm">
+
+        <h2 class="section-title">1. Choose Field & Time</h2>
+
+        <div class="form-group">
+          <label for="fieldId">Sports Field *</label>
+          <select id="fieldId" [(ngModel)]="booking.fieldId" name="fieldId"
+            required (change)="onFieldChange()" #fieldInput="ngModel">
+            <option value="">Select a field...</option>
+            <option *ngFor="let f of fields" [value]="f.id">
+              {{ f.name }} ({{ f.type }}) — {{ f.indoor ? 'Indoor' : 'Outdoor' }} — ₹{{ f.pricePerHour }}/hr
+            </option>
+          </select>
+          <span class="error" *ngIf="fieldInput.invalid && fieldInput.touched">Please select a field</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bookingDate">Booking Date *</label>
+            <input
+              id="bookingDate"
+              type="date"
+              [(ngModel)]="booking.bookingDate"
+              name="bookingDate"
+              required
+              [min]="minDate"
+              [max]="maxDate"
+              #dateInput="ngModel"
+            />
+            <span class="error" *ngIf="dateInput.invalid && dateInput.touched">Date is required</span>
+          </div>
+
+          <div class="form-group">
+            <label for="startHour">Start Hour *</label>
+            <select id="startHour" [(ngModel)]="booking.startHour" name="startHour" required #hourInput="ngModel">
+              <option value="">Pick an hour...</option>
+              <option *ngFor="let h of hours" [value]="h.value">{{ h.label }}</option>
+            </select>
+            <span class="error" *ngIf="hourInput.invalid && hourInput.touched">Start hour is required</span>
+          </div>
+        </div>
+
+        <h2 class="section-title">2. Your Details</h2>
+
+        <div class="form-group">
+          <label for="clientName">Full Name *</label>
+          <input id="clientName" type="text" [(ngModel)]="booking.clientName" name="clientName"
+            placeholder="John Doe" required maxlength="100" #nameInput="ngModel" />
+          <span class="error" *ngIf="nameInput.invalid && nameInput.touched">Name is required</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="clientPhone">Phone *</label>
+            <input id="clientPhone" type="tel" [(ngModel)]="booking.clientPhone" name="clientPhone"
+              placeholder="9876543210" required pattern="^[0-9]{10}$" #phoneInput="ngModel" />
+            <span class="error" *ngIf="phoneInput.invalid && phoneInput.touched">
+              Valid phone number (10 digits)
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="clientEmail">Email *</label>
+            <input id="clientEmail" type="email" [(ngModel)]="booking.clientEmail" name="clientEmail"
+              placeholder="you@example.com" required email #emailInput="ngModel" />
+            <span class="error" *ngIf="emailInput.invalid && emailInput.touched">Valid email required</span>
+          </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert alert-error" *ngIf="errorMsg">{{ errorMsg }}</div>
+        <div class="alert alert-success" *ngIf="successMsg">{{ successMsg }}</div>
+        <div class="alert alert-warning" *ngIf="weatherWarning">
+          {{ weatherWarning }}
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-outline" routerLink="/fields">Cancel</button>
+          <button type="submit" class="btn-primary" [disabled]="loading || bookingForm.invalid">
+            <span *ngIf="!loading">Confirm Booking</span>
+            <span *ngIf="loading">Processing...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Right: Summary -->
+    <div class="summary-card" *ngIf="selectedField">
+      <h3>Booking Summary</h3>
+      <div class="summary-field">
+        <span class="summary-icon">{{ getFieldIcon(selectedField.type) }}</span>
+        <div>
+          <strong>{{ selectedField.name }}</strong>
+          <p>{{ selectedField.type }} · {{ selectedField.indoor ? 'Indoor' : 'Outdoor' }}</p>
+        </div>
+      </div>
+      <div class="summary-row" *ngIf="booking.bookingDate">
+        <span>Date</span>
+        <span>{{ booking.bookingDate }}</span>
+      </div>
+      <div class="summary-row" *ngIf="booking.startHour !== null && booking.startHour !== undefined">
+        <span>Time</span>
+        <span>{{ formatHour(+booking.startHour) }}</span>
+      </div>
+      <div class="summary-row price">
+        <span>Price</span>
+        <span>₹{{ selectedField.pricePerHour }}/hr</span>
+      </div>
+      <div class="weather-note" *ngIf="!selectedField.indoor">
+        Weather will be checked at booking time for outdoor fields.
+      </div>
+    </div>
+
+    <div
+      class="weather-note"
+      *ngIf="selectedField &&
+            selectedField.type !== 'Football'">
+
+      Booking confirmation is subject to
+      weather forecast on the day.
+    </div>
+
+  </div>
+</div>

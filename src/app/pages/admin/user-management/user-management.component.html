@@ -1,0 +1,102 @@
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h1>🔧 Admin Panel</h1>
+      <p class="subtitle">
+        Manage users and system access
+      </p>
+    </div>
+  </div>
+
+  <!-- USER MANAGEMENT TABLE -->
+
+  <div class="admin-section">
+
+    <h2>User Management</h2>
+
+    <table class="users-table">
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let user of users">
+
+          <td>{{ user.id }}</td>
+
+          <td>{{ user.name }}</td>
+
+          <td>{{ user.email }}</td>
+
+          <td>
+            <span
+              class="role-badge"
+              [class.admin]="user.role === 'ROLE_ADMIN'"
+              [class.user]="user.role === 'ROLE_USER'">
+
+              {{ user.role }}
+
+            </span>
+          </td>
+
+          <td>
+
+            <span
+              [class.active]="user.active"
+              [class.inactive]="!user.active">
+
+              {{ user.active ? 'ACTIVE' : 'INACTIVE' }}
+
+            </span>
+
+          </td>
+
+          <td class="actions">
+
+            <button
+              class="btn-primary"
+              *ngIf="user.role !== 'ROLE_ADMIN'"
+              (click)="makeAdmin(user)">
+
+              Make Admin
+
+            </button>
+
+            <button
+              [class.btn-deactivate]="user.active"
+              [class.btn-activate]="!user.active"
+              (click)="toggleStatus(user)">
+
+              {{ user.active ? 'Deactivate' : 'Activate' }}
+
+            </button>
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+    <div class="alert alert-error" *ngIf="error">
+      {{ error }}
+    </div>
+
+    <div class="alert alert-success" *ngIf="success">
+      {{ success }}
+    </div>
+
+  </div>
+
+</div>

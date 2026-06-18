@@ -1,0 +1,86 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>View Reservations</h1>
+      <p class="subtitle">Check which slots are taken for a field</p>
+    </div>
+    <a routerLink="/bookings/new" class="btn-primary">+ New Booking</a>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-card">
+    <div class="filter-row">
+      <div class="form-group">
+        <label for="fieldId">Field</label>
+        <select id="fieldId" [(ngModel)]="selectedFieldId" (change)="loadReservations()">
+          <option value="">Select a field...</option>
+          <option *ngFor="let f of fields" [value]="f.id">{{ f.name }} ({{ f.type }})</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="date">Date</label>
+        <input id="date" type="date" [min]="minDate" [max]="maxDate" [(ngModel)]="selectedDate" (change)="loadReservations()" />
+      </div>
+      <button class="btn-search" (click)="loadReservations()" [disabled]="!selectedFieldId || !selectedDate">
+        🔍 Search
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" *ngIf="loading">⏳ Loading reservations...</div>
+
+  <!-- Error -->
+  <div class="alert alert-error" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+  <!-- Hour Timeline -->
+  <div class="timeline" *ngIf="hasSearched && !loading">
+    <div class="timeline-header">
+      <h3>
+        {{ selectedField?.name }} · {{ selectedDate }}
+        <span class="badge">{{ bookings.length }} booking(s)</span>
+      </h3>
+    </div>
+
+    <div class="hour-grid">
+      <div
+        *ngFor="let h of allHours"
+        class="hour-slot"
+        [class.booked]="isBooked(h)"
+        [class.past]="isPast(h)"
+        [class.my-booking]="isMyBooking(h)"
+        [class.other-booking]="isOtherBooking(h)"
+      >
+        <div class="hour-label">{{ formatHour(h) }}</div>
+        <div class="hour-status" *ngIf="isBooked(h)">
+          <div class="booking-info">
+            <strong>
+              {{ getBooking(h)?.clientName }}
+              <span
+                *ngIf="isMyBooking(h)"
+                class="my-booking-badge">YOU
+              </span>
+            </strong>
+          </div>
+          <span class="badge-booked">BOOKED</span>
+        </div>
+        <div class="hour-status available" *ngIf="!isBooked(h) && !isPast(h)">
+          <span>Available</span>
+          <a [routerLink]="['/bookings/new']"
+             [queryParams]="{ fieldId: selectedFieldId, date: selectedDate }"
+             class="btn-book-slot">Book</a>
+        </div>
+        <div class="hour-status past" *ngIf="!isBooked(h) && isPast(h)">
+          <span class="past-label">Past</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty prompt -->
+  <div class="empty-state" *ngIf="!hasSearched">
+    <span class="empty-icon">📋</span>
+    <h3>Select a field and date</h3>
+    <p>Choose a field and date above to see reservations</p>
+  </div>
+</div>

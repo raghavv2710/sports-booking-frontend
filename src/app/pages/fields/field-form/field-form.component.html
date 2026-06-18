@@ -1,0 +1,56 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <a routerLink="/fields" class="back-link">← Back to Fields</a>
+      <h1>{{ isEdit ? 'Edit Field' : 'Add New Field' }}</h1>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <form (ngSubmit)="onSubmit()" #fieldForm="ngForm">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">Field Name *</label>
+          <input id="name" type="text" [(ngModel)]="field.name" name="name"
+            placeholder="e.g. Football Ground A" required maxlength="100" #nameInput="ngModel" />
+          <span class="error" *ngIf="nameInput.invalid && nameInput.touched">Field name is required</span>
+        </div>
+
+        <div class="form-group">
+          <label for="type">Sport Type *</label>
+          <select id="type" [(ngModel)]="field.type" name="type" required 
+          (change)="onSportTypeChange()" #typeInput="ngModel">
+            <option value="">Select sport...</option>
+            <option *ngFor="let sport of sportTypes" [value]="sport">{{ sport }}</option>
+          </select>
+          <div class="weather-info" *ngIf="field.type && field.type !== 'Football'">
+          ⚠️ Booking confirmation is subject to weather forecast on the booking day.
+          </div>
+          <span class="error" *ngIf="typeInput.invalid && typeInput.touched">Sport type is required</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="price">Price Per Hour (₹) *</label>
+          <input id="price" type="number" [(ngModel)]="field.pricePerHour" name="pricePerHour"
+            placeholder="e.g. 800" required min="1" step="50" #priceInput="ngModel" />
+          <span class="error" *ngIf="priceInput.invalid && priceInput.touched">
+            Price must be a positive number
+          </span>
+        </div>
+      </div>
+      <div class="alert alert-error" *ngIf="errorMsg">{{ errorMsg }}</div>
+      <div class="alert alert-success" *ngIf="successMsg">{{ successMsg }}</div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-outline" routerLink="/fields">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="loading || fieldForm.invalid">
+          <span *ngIf="!loading">{{ isEdit ? '💾 Save Changes' : '✅ Create Field' }}</span>
+          <span *ngIf="loading">⏳ Saving...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

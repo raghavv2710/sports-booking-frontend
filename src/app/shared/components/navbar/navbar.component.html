@@ -1,0 +1,38 @@
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-name">Sports Field Management System</span>
+  </div>
+
+  <ul class="nav-links" *ngIf="authService.isLoggedIn()">
+    <li>
+      <a routerLink="/fields" routerLinkActive="active">
+        Fields
+      </a>
+    </li>
+    <li>
+      <a routerLink="/bookings/new" routerLinkActive="active">
+        Book
+      </a>
+    </li>
+    <li>
+      <a routerLink="/bookings/view" routerLinkActive="active">
+        Reservations
+      </a>
+    </li>
+    <li *ngIf="authService.isAdmin()">
+      <a routerLink="/admin" routerLinkActive="active">
+        Admin
+      </a>
+    </li>
+  </ul>
+
+  <div class="nav-user" *ngIf="authService.isLoggedIn()">
+    <span class="user-info">
+      <span class="role-badge" [class.admin]="authService.isAdmin()">
+        {{ authService.isAdmin() ? 'ADMIN' : 'USER' }}
+      </span>
+      {{ authService.getUsername() }}
+    </span>
+    <button class="btn-logout" (click)="authService.logout()">Logout</button>
+  </div>
+</nav>

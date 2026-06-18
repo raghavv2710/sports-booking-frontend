@@ -1,0 +1,49 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1>Sports Book Management System</h1>
+      <p>Sign in</p>
+    </div>
+
+    <form (ngSubmit)="onLogin()" #loginForm="ngForm">
+      <div class="form-group">
+        <label for="name">Username</label>
+        <input
+          id="name"
+          type="text"
+          [(ngModel)]="credentials.name"
+          name="name"
+          placeholder="Enter your username"
+          required
+          #nameInput="ngModel"
+        />
+        <span class="error" *ngIf="nameInput.invalid && nameInput.touched">Username is required</span>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          [(ngModel)]="credentials.password"
+          name="password"
+          placeholder="Enter your password"
+          required
+          #pwdInput="ngModel"
+        />
+        <span class="error" *ngIf="pwdInput.invalid && pwdInput.touched">Password is required</span>
+      </div>
+
+      <div class="alert alert-error" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+      <button type="submit" class="btn-primary" [disabled]="loading || loginForm.invalid">
+        <span *ngIf="!loading">Sign In</span>
+        <span *ngIf="loading" class="spinner">⏳ Signing in...</span>
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <p>Don't have an account? <a routerLink="/register">Register</a></p>
+    </div>
+  </div>
+</div>

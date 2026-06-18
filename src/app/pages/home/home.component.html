@@ -1,0 +1,13 @@
+<div class="home-container">
+
+  <h1>Sports Field Booking</h1>
+
+  <p>
+    Book football, cricket and badminton fields easily.
+  </p>
+
+  <div class="home-buttons">
+    <a routerLink="/fields">Explore Fields</a>
+    <a *ngIf="!authService.isLoggedIn()" routerLink="/login">Login</a>
+  </div>
+</div>
